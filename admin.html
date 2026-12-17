@@ -181,16 +181,21 @@ function pintarApps() {
       const r = `apps.${a.id}`;
       const esOtro = a.icono && !ICONOS[a.icono];
       return `<div class="caja">
-        <h3>${a.icono && !esOtro ? `<img src="${esc(a.icono)}" alt="">` : ''}<span class="nom">${esc(a.nombre || 'App sin nombre')}</span></h3>
+        <h3>${a.icono && a.icono !== 'https://' ? `<img src="${esc(a.icono)}" alt="">` : ''}<span class="nom">${esc(a.nombre || 'App sin nombre')}</span></h3>
         ${campo('Nombre', r + '.nombre')}
         ${campo('Descripción', r + '.descripcion', 'area')}
         <label for="ic_${a.id}">Icono</label>
         <select id="ic_${a.id}" data-icono="${r}">
           ${Object.entries(ICONOS).map(([f, n]) => `<option value="${f}"${a.icono === f ? ' selected' : ''}>${n}</option>`).join('')}
-          <option value="__otro"${esOtro ? ' selected' : ''}>Otro (pegar enlace de una imagen)</option>
+          <option value="__otro"${esOtro ? ' selected' : ''}>Otro (subir una imagen)</option>
           <option value=""${!a.icono ? ' selected' : ''}>Sin icono</option>
         </select>
-        ${esOtro ? campo('Enlace de la imagen del icono', r + '.icono') : ''}
+        ${esOtro ? `<div class="fila" style="align-items:center;margin-top:10px">
+            ${/^(data:|https?:\/\/.+\.)/.test(a.icono) ? `<img src="${esc(a.icono)}" alt="Icono elegido" style="width:56px;height:56px;border-radius:12px;object-fit:cover;background:#fff">` : ''}
+            <label class="peq verde" style="margin:0;display:inline-flex;align-items:center">📷 ${a.icono && a.icono !== 'https://' ? 'Cambiar imagen' : 'Elegir imagen del ordenador o del móvil'}
+              <input type="file" accept="image/*" data-subir-icono="${r}" style="display:none"></label>
+          </div>
+          <p class="ayuda">Mejor una imagen cuadrada (como el icono de la app). Se ajusta sola al tamaño.</p>` : ''}
         ${campo('Enlace de la política de privacidad', r + '.privacidad', '', 'Si lo dejas vacío, no sale en la web.')}
         <label class="check"><input type="checkbox" data-k="${r}.proximamente"${a.proximamente ? ' checked' : ''}> Poner la etiqueta "Próximamente"</label>
         ${htmlBotones(r + '.botones')}
@@ -268,8 +273,28 @@ $('contenido').addEventListener('input', e => {
   if (caja && /^videos\.[^.]+\.youtube$/.test(k)) caja.querySelector('.ytprev').innerHTML = prevYoutube(e.target.value);
   marcarCambios();
 });
+function iconoDesdeArchivo(file) {
+  return new Promise((ok, mal) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const n = 192, c = document.createElement('canvas'); c.width = c.height = n;
+      const lado = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, n, n);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('Esa imagen no se puede abrir')); };
+    img.src = url;
+  });
+}
+
 $('contenido').addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.subirIcono) {
+    const f = t.files && t.files[0]; if (!f) return;
+    iconoDesdeArchivo(f).then(d => { poner(t.dataset.subirIcono + '.icono', d); pintar(); aviso('Imagen puesta. Pulsa "Guardar cambios"'); })
+      .catch(err => aviso(err.message, true));
+    return;
+  }
   if (t.dataset.icono) { poner(t.dataset.icono + '.icono', t.value === '__otro' ? 'https://' : t.value); pintar(); return; }
   if (t.tagName === 'SELECT') pintar();
 });
