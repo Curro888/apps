@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Currocalar 888 · Apps</title>
+<meta name="description" content="Apps gratis para compañeros de autobús y talleres: Libres Talleres, Libres Conductores y MadridEnRuta. Sin anuncios.">
+<meta name="theme-color" content="#070d19">
+<link rel="icon" href="icono-talleres.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=1">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="comun.js?v=1"></script>
+</head>
+<body>
+<header class="cab"><div class="ancho">
+  <a class="marca" href="#inicio">Currocalar 888</a>
+  <nav class="menu" aria-label="Secciones"><a href="#apps">Apps</a><a href="#videos">Vídeos</a><a href="#contacto">Contacto</a></nav>
+</div></header>
+
+<section class="hero" id="inicio"><div class="ancho">
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+  <div class="fila">
+    <a class="btn" style="background:#f59e0b;color:#1f2937" href="#apps">Ver las apps</a>
+    <a class="btn b-web" href="#videos">Ver cómo se instalan</a>
+  </div>
+</div></section>
+
+<section class="bloque" id="apps"><div class="ancho">
+  <h2>Las apps</h2>
+  <div class="rejilla" id="listaApps"></div>
+</div></section>
+
+<section class="bloque alt" id="videos"><div class="ancho">
+  <div class="fila" style="justify-content:space-between;align-items:end;margin-bottom:22px">
+    <div><h2 style="margin-bottom:6px">Vídeos</h2><p style="margin:0;color:#94a3b8">Cómo se instalan y cómo se usa cada función, paso a paso.</p></div>
+    <a class="btn b-youtube" id="btnCanal" target="_blank" rel="noopener">▶ Ir al canal de YouTube</a>
+  </div>
+  <div class="rejilla" id="listaVideos"></div>
+</div></section>
+
+<section class="bloque" id="contacto"><div class="ancho contacto">
+  <div>
+    <h2 style="margin-bottom:12px">Contacto</h2>
+    <p>¿Una idea, un fallo o una duda? Escríbeme y lo miro.</p>
+    <a class="correo" id="correo"></a>
+  </div>
+  <div class="privacidad">
+    <h3 style="font-size:22px;margin-bottom:10px">Privacidad</h3>
+    <p>Las apps solo piden lo justo para funcionar. Lee la política de cada una:</p>
+    <div id="listaPriv"></div>
+  </div>
+</div></section>
+
+<footer class="pie"><div class="ancho">
+  <span>© <span id="anio"></span> Currocalar 888 · Apps gratuitas y sin anuncios</span>
+  <span>Proyecto personal, no oficial de ninguna empresa</span>
+</div></footer>
+
+<script>
+let datos = null;
+try { datos = JSON.parse(localStorage.getItem('webApps')); } catch (e) {}
+if (!datos) datos = INICIAL;
+$('anio').textContent = new Date().getFullYear();
+
+function pintar(d) {
+  const aj = Object.assign({}, INICIAL.ajustes, d.ajustes || {});
+  $('titulo').textContent = aj.titulo;
+  $('subtitulo').textContent = aj.subtitulo;
+  $('btnCanal').href = aj.canal;
+  $('correo').textContent = aj.correo;
+  $('correo').href = 'mailto:' + aj.correo;
+
+  const apps = lista(d.apps);
+  $('listaApps').innerHTML = apps.map(a => `
+    <article class="tarjeta">
+      <div class="tit">${a.icono ? `<img src="${esc(a.icono)}" alt="Icono de ${esc(a.nombre)}">` : ''}<h3>${esc(a.nombre)}</h3></div>
+      <p>${esc(a.descripcion)}</p>
+      <div class="botones">
+        ${lista(a.botones).map(htmlBoton).join('')}
+        ${a.proximamente ? '<span class="etiqueta">Próximamente</span>' : ''}
+      </div>
+    </article>`).join('');
+
+  const vids = lista(d.videos);
+  $('listaVideos').innerHTML = vids.length ? vids.map(v => {
+    const id = idYoutube(v.youtube);
+    const mini = id
+      ? `<div class="miniatura" role="button" tabindex="0" data-yt="${id}" aria-label="Ver el vídeo ${esc(v.titulo)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="play"><span>▶</span></span></div>`
+      : `<div class="miniatura" style="display:flex;align-items:center;justify-content:center;color:#7cb3f0;font-weight:600">Vídeo muy pronto</div>`;
+    return `<div class="video">${mini}<h3>${esc(v.titulo)}</h3>
+      ${v.descripcion ? `<p style="margin:0;color:#94a3b8">${esc(v.descripcion)}</p>` : ''}
+      <div class="botones">${lista(v.botones).map(htmlBoton).join('')}</div></div>`;
+  }).join('') : '<div class="vacio">Los vídeos de cómo se instalan y se usan las apps están en camino. Mientras tanto, pásate por el canal.</div>';
+
+  $('listaPriv').innerHTML = apps.filter(a => a.privacidad)
+    .map(a => `<a href="${esc(a.privacidad)}" target="_blank" rel="noopener">Política de privacidad · ${esc(a.nombre)}</a>`).join('');
+}
+pintar(datos);
+
+// Al pulsar la miniatura se pone el vídeo ahí mismo
+function abrirVideo(e) {
+  const m = e.target.closest('.miniatura[data-yt]');
+  if (!m || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  m.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${m.dataset.yt}?autoplay=1" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  m.removeAttribute('data-yt'); m.removeAttribute('role'); m.removeAttribute('tabindex');
+}
+document.addEventListener('click', abrirVideo);
+document.addEventListener('keydown', abrirVideo);
+
+// Lo que haya guardado en el panel manda; si no hay nada, se queda lo de arriba
+db.ref(RAIZ).on('value', s => {
+  const v = s.val();
+  if (!v || !v.apps) return;
+  try { localStorage.setItem('webApps', JSON.stringify(v)); } catch (e) {}
+  pintar(v);
+}, err => console.warn('Sin conexión con la base de datos, se muestra lo guardado', err));
+</script>
+</body>
+</html>
