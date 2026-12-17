@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi canal</title>
+<meta name="theme-color" content="#070d19">
+<link rel="manifest" href="canal.webmanifest">
+<link rel="icon" type="image/png" href="bulldog-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  // Desde el icono de la pantalla de inicio (?ir=1) va directo al canal
+  if (new URLSearchParams(location.search).has('ir')) location.replace('https://www.youtube.com/@Currocalar888');
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:140px;height:140px}
+  h1{font-size:24px;margin:16px 0 8px}
+  p{color:#94a3b8;margin:0 0 22px;line-height:1.5}
+  a{display:inline-block;background:#dc2626;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px}
+</style>
+</head>
+<body>
+  <div>
+    <img src="bulldog-192.png" alt="">
+    <h1>Currocalar 888 en YouTube</h1>
+    <p>Para tener tu canal en la pantalla de inicio:<br>menú ⋮ de Chrome → <b>Añadir a pantalla de inicio</b>.</p>
+    <a href="https://www.youtube.com/@Currocalar888">▶ Abrir el canal</a>
+  </div>
+</body>
+</html>

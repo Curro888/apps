@@ -1,0 +1,13 @@
+{
+  "name": "Currocalar 888 · YouTube",
+  "short_name": "Mi canal",
+  "start_url": "canal.html?ir=1",
+  "scope": "./canal.html",
+  "display": "browser",
+  "background_color": "#0b1220",
+  "theme_color": "#070d19",
+  "icons": [
+    { "src": "bulldog-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "bulldog-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
