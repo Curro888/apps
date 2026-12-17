@@ -19,6 +19,7 @@ const TIPOS = {
   android: { nombre: 'Android (descargar APK)', icono: '⬇', clase: 'b-android', texto: 'Descargar para Android' },
   play:    { nombre: 'Google Play',              icono: '▶', clase: 'b-play',    texto: 'Descargar en Google Play' },
   iphone:  { nombre: 'iPhone (web)',             icono: '', clase: 'b-iphone',  texto: 'iPhone · Abrir la versión web' },
+  pc:      { nombre: 'Tablet y PC (web)',        icono: '💻', clase: 'b-pc',      texto: 'Tablet y PC · Abrir la versión web' },
   web:     { nombre: 'Enlace web',               icono: '🔗', clase: 'b-web',     texto: 'Abrir' },
   youtube: { nombre: 'YouTube',                  icono: '▶', clase: 'b-youtube', texto: 'Ver en YouTube' }
 };
