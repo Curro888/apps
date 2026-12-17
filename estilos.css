@@ -28,7 +28,7 @@ section.bloque h2{font-size:34px;margin-bottom:22px}
 .etiqueta{background:#1a2338;color:#94a3b8;font-weight:700;padding:12px 16px;border-radius:12px;text-align:center}
 
 /* Botones */
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px;text-align:center;border:0;font-size:15px;cursor:pointer;font-family:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;padding:11px 14px;border-radius:12px;text-align:center;border:0;font-size:14px;line-height:1.25;cursor:pointer;font-family:inherit}
 .btn:hover{filter:brightness(1.1)}
 .b-android{background:#22c55e;color:#06210f}
 .b-play{background:#2f74c9;color:#fff}
@@ -37,7 +37,7 @@ section.bloque h2{font-size:34px;margin-bottom:22px}
 .b-web{background:#1e2a44;color:#fff}
 .b-youtube{background:#dc2626;color:#fff}
 .btn.apagado{opacity:.6;cursor:default;filter:none}
-.b-ico{font-size:17px;line-height:1}
+.b-ico{font-size:15px;line-height:1;flex-shrink:0}
 /* Animación "descarga": brillo que late y flecha que baja */
 .btn.animado{position:relative;animation:latido 1.8s ease-in-out infinite}
 .btn.animado .b-ico{display:inline-block;animation:flecha 1s ease-in-out infinite}
