@@ -225,6 +225,9 @@ function pintarVideos() {
         ${campo('Título', r + '.titulo')}
         ${campo('Enlace del vídeo de YouTube', r + '.youtube', '', 'Copia el enlace con "Compartir" en YouTube y pégalo aquí.')}
         <div class="ytprev">${prevYoutube(v.youtube)}</div>
+        <label>¿De qué app es?</label>
+        ${lista(estado.apps).map(a => `<label class="check"><input type="checkbox" data-k="${r}.apps.${a.id}"${v.apps && v.apps[a.id] ? ' checked' : ''}> ${esc(a.nombre || 'App sin nombre')}</label>`).join('')}
+        <p class="ayuda">Sale dentro de la tarjeta de cada app que marques. Si no marcas ninguna, sale abajo, en el apartado "Vídeos" (para los vídeos generales).</p>
         ${campo('Descripción (opcional)', r + '.descripcion', 'area')}
         ${htmlBotones(r + '.botones')}
         <div class="fila" style="margin-top:18px;border-top:1px solid #1e2a44;padding-top:14px">
