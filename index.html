@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="estilos.css?v=6">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="comun.js?v=3"></script>
@@ -85,7 +85,6 @@ function pintar(d) {
   const apps = lista(d.apps);
   const todos = lista(d.videos);
   const deApp = (v, id) => !!(v.apps && v.apps[id]);
-  const esGeneral = v => !v.apps || !Object.values(v.apps).some(Boolean);
   $('listaApps').innerHTML = apps.map(a => `
     <article class="tarjeta">
       <div class="tit">${a.icono ? `<img src="${esc(a.icono)}" alt="Icono de ${esc(a.nombre)}">` : ''}<h3>${esc(a.nombre)}</h3></div>
@@ -97,22 +96,23 @@ function pintar(d) {
       </div>
     </article>`).join('');
 
-  const vids = todos.filter(esGeneral);
-  const hayEnApps = todos.some(v => !esGeneral(v));
-  $('listaVideos').innerHTML = vids.length ? vids.map(v => htmlVideo(v, false)).join('')
-    : `<div class="vacio">${hayEnApps ? 'Los vídeos de cada app están en su tarjeta, arriba. Aquí irán los vídeos generales.' : 'Los vídeos de cómo se instalan y se usan las apps están en camino. Mientras tanto, pásate por el canal.'}</div>`;
+  // En "Vídeos" salen todos: los de las apps (con su etiqueta) y los generales
+  const nombres = v => apps.filter(a => deApp(v, a.id)).map(a => a.nombre);
+  $('listaVideos').innerHTML = todos.length ? todos.map(v => htmlVideo(v, false, nombres(v))).join('')
+    : '<div class="vacio">Los vídeos de cómo se instalan y se usan las apps están en camino. Mientras tanto, pásate por el canal.</div>';
 
   $('listaPriv').innerHTML = apps.filter(a => a.privacidad)
     .map(a => `<a href="${esc(a.privacidad)}" target="_blank" rel="noopener">Política de privacidad · ${esc(a.nombre)}</a>`).join('');
 }
 // Dibuja un vídeo: en la tarjeta de su app (compacto) o en el apartado general
-function htmlVideo(v, enTarjeta) {
+function htmlVideo(v, enTarjeta, deApps) {
   const id = idYoutube(v.youtube);
   const mini = id
     ? `<div class="miniatura" role="button" tabindex="0" data-yt="${id}" aria-label="Ver el vídeo ${esc(v.titulo)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="play"><span>▶</span></span></div>`
     : `<div class="miniatura" style="display:flex;align-items:center;justify-content:center;color:#7cb3f0;font-weight:600">Vídeo muy pronto</div>`;
   if (enTarjeta) return `<div class="video en-app">${mini}${v.titulo ? `<h4>🎬 ${esc(v.titulo)}</h4>` : ''}</div>`;
-  return `<div class="video">${mini}<h3>${esc(v.titulo)}</h3>
+  const etiq = (deApps || []).map(n => `<span class="etq-app">${esc(n)}</span>`).join('');
+  return `<div class="video">${mini}${etiq ? `<div class="etqs">${etiq}</div>` : ''}<h3>${esc(v.titulo)}</h3>
     ${v.descripcion ? `<p style="margin:0;color:#94a3b8">${esc(v.descripcion)}</p>` : ''}
     <div class="botones">${lista(v.botones).map(htmlBoton).join('')}</div></div>`;
 }
