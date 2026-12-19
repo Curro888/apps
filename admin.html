@@ -214,6 +214,12 @@ function prevYoutube(url) {
   return url ? '<p class="ayuda" style="color:#fca5a5">Ese enlace no parece de un vídeo de YouTube.</p>' : '';
 }
 
+// Etiqueta con las apps a las que pertenece un vídeo (o "General")
+function etiquetaApps(v) {
+  const ns = lista(estado.apps).filter(a => v.apps && v.apps[a.id]).map(a => esc(a.nombre || 'App sin nombre'));
+  return `<span style="display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;vertical-align:middle;background:${ns.length ? '#1d4ed8' : '#334155'};color:#fff">${ns.length ? ns.join(' · ') : 'General'}</span>`;
+}
+
 function pintarVideos() {
   const vids = lista(estado.videos);
   return `<div class="fila" style="margin-bottom:16px"><button class="peq verde" id="addVideo">+ Añadir vídeo</button></div>` +
@@ -221,7 +227,7 @@ function pintarVideos() {
     vids.map((v, i) => {
       const r = `videos.${v.id}`; const id = idYoutube(v.youtube);
       return `<div class="caja">
-        <h3>🎬 <span class="nom">${esc(v.titulo || 'Vídeo sin título')}</span></h3>
+        <h3>🎬 <span class="nom">${esc(v.titulo || 'Vídeo sin título')}</span> <span class="deapp">${etiquetaApps(v)}</span></h3>
         ${campo('Título', r + '.titulo')}
         ${campo('Enlace del vídeo de YouTube', r + '.youtube', '', 'Copia el enlace con "Compartir" en YouTube y pégalo aquí.')}
         <div class="ytprev">${prevYoutube(v.youtube)}</div>
@@ -274,6 +280,7 @@ $('contenido').addEventListener('input', e => {
   const caja = e.target.closest('.caja');
   if (caja && /^(apps|videos)\.[^.]+\.(nombre|titulo)$/.test(k)) caja.querySelector('h3 .nom').textContent = e.target.value || (k.endsWith('nombre') ? 'App sin nombre' : 'Vídeo sin título');
   if (caja && /^videos\.[^.]+\.youtube$/.test(k)) caja.querySelector('.ytprev').innerHTML = prevYoutube(e.target.value);
+  if (caja && /^videos\.[^.]+\.apps\./.test(k)) caja.querySelector('h3 .deapp').innerHTML = etiquetaApps(leer(k.split('.').slice(0, 2).join('.')));
   marcarCambios();
 });
 function iconoDesdeArchivo(file) {

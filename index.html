@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=4">
+<link rel="stylesheet" href="estilos.css?v=5">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="comun.js?v=3"></script>
@@ -60,6 +60,13 @@
   <span>© <span id="anio"></span> Currocalar 888 · Apps gratuitas y sin anuncios</span>
   <span>Proyecto personal, no oficial de ninguna empresa · <a href="admin.html" title="Panel de la web" aria-label="Panel de la web" style="text-decoration:none">🔒</a></span>
 </div></footer>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Vídeo">
+  <div class="visor-dentro">
+    <button class="visor-cerrar" id="visorCerrar" aria-label="Cerrar el vídeo">✕ Cerrar</button>
+    <div class="visor-caja" id="visorCaja"></div>
+  </div>
+</div>
 
 <script>
 let datos = null;
@@ -111,16 +118,24 @@ function htmlVideo(v, enTarjeta) {
 }
 pintar(datos);
 
-// Al pulsar la miniatura se pone el vídeo ahí mismo
+// Al pulsar la miniatura, el vídeo se abre en grande encima de la página
 function abrirVideo(e) {
   const m = e.target.closest('.miniatura[data-yt]');
   if (!m || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault();
-  m.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${m.dataset.yt}?autoplay=1" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  m.removeAttribute('data-yt'); m.removeAttribute('role'); m.removeAttribute('tabindex');
+  $('visorCaja').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${m.dataset.yt}?autoplay=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('visor').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function cerrarVideo() {
+  $('visor').classList.remove('on');
+  $('visorCaja').innerHTML = '';
+  document.body.style.overflow = '';
 }
 document.addEventListener('click', abrirVideo);
 document.addEventListener('keydown', abrirVideo);
+$('visor').addEventListener('click', e => { if (e.target.id === 'visor' || e.target.closest('#visorCerrar')) cerrarVideo(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('visor').classList.contains('on')) cerrarVideo(); });
 
 // Lo que haya guardado en el panel manda; si no hay nada, se queda lo de arriba
 db.ref(RAIZ).on('value', s => {
