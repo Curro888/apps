@@ -20,6 +20,7 @@ const TIPOS = {
   play:    { nombre: 'Google Play',              icono: '▶', clase: 'b-play',    texto: 'Descargar en Google Play' },
   iphone:  { nombre: 'iPhone (web)',             icono: '', clase: 'b-iphone',  texto: 'iPhone · Abrir la versión web' },
   pc:      { nombre: 'Tablet y PC (web)',        icono: '💻', clase: 'b-pc',      texto: 'Tablet y PC · Versión web' },
+  windows: { nombre: 'Windows (descargar programa)', icono: '⬇', clase: 'b-windows', texto: 'Descargar para Windows' },
   web:     { nombre: 'Enlace web',               icono: '🔗', clase: 'b-web',     texto: 'Abrir' },
   youtube: { nombre: 'YouTube',                  icono: '▶', clase: 'b-youtube', texto: 'Ver en YouTube' }
 };
