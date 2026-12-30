@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=8">
+<link rel="stylesheet" href="estilos.css?v=9">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="comun.js?v=4"></script>
@@ -109,7 +109,7 @@ function pintar(d) {
 function htmlFotos(a) {
   const fs = lista(a.fotos).filter(f => f.src);
   if (!fs.length) return '';
-  return `<div class="fotos${a.fotosAnchas ? ' anchas' : ''}">${fs.map((f, i) => `<button type="button" class="foto" data-i="${i}" aria-label="Ver en grande: ${esc(f.texto || a.nombre)}"><img src="${esc(f.src)}" alt="${esc(f.texto || a.nombre)}" loading="lazy"></button>`).join('')}</div>`;
+  return `<div class="fotos${a.fotosAnchas ? ' anchas' : ''}">${fs.map((f, i) => `<button type="button" class="foto" data-i="${i}" aria-label="Ver en grande: ${esc(f.texto || a.nombre)}"><img src="${esc(f.src)}" alt="${esc(f.texto || a.nombre)}" loading="lazy">${!a.fotosAnchas && i === 1 && fs.length > 2 ? `<span class="mas">+${fs.length - 2} más</span>` : ''}</button>`).join('')}</div>`;
 }
 // Dibuja un vídeo: en la tarjeta de su app (compacto) o en el apartado general
 function htmlVideo(v, enTarjeta, deApps) {
