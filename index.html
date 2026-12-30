@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=8">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="comun.js?v=4"></script>
@@ -86,10 +86,11 @@ function pintar(d) {
   const todos = lista(d.videos);
   const deApp = (v, id) => !!(v.apps && v.apps[id]);
   $('listaApps').innerHTML = apps.map(a => `
-    <article class="tarjeta">
+    <article class="tarjeta${lista(a.fotos).length && a.fotosAnchas ? ' ancha' : ''}">
       <div class="tit">${a.icono ? `<img src="${esc(a.icono)}" alt="Icono de ${esc(a.nombre)}">` : ''}<h3>${esc(a.nombre)}</h3></div>
       <p>${esc(a.descripcion)}</p>
       ${todos.filter(v => deApp(v, a.id)).map(v => htmlVideo(v, true)).join('')}
+      ${htmlFotos(a)}
       <div class="botones">
         ${lista(a.botones).map(htmlBoton).join('')}
         ${a.proximamente ? '<span class="etiqueta">Próximamente</span>' : ''}
@@ -103,6 +104,12 @@ function pintar(d) {
 
   $('listaPriv').innerHTML = apps.filter(a => a.privacidad)
     .map(a => `<a href="${esc(a.privacidad)}" target="_blank" rel="noopener">Política de privacidad · ${esc(a.nombre)}</a>`).join('');
+}
+// Fotos de una app: se ven en pequeño y al pulsarlas se abren en grande
+function htmlFotos(a) {
+  const fs = lista(a.fotos).filter(f => f.src);
+  if (!fs.length) return '';
+  return `<div class="fotos${a.fotosAnchas ? ' anchas' : ''}">${fs.map((f, i) => `<button type="button" class="foto" data-i="${i}" aria-label="Ver en grande: ${esc(f.texto || a.nombre)}"><img src="${esc(f.src)}" alt="${esc(f.texto || a.nombre)}" loading="lazy"></button>`).join('')}</div>`;
 }
 // Dibuja un vídeo: en la tarjeta de su app (compacto) o en el apartado general
 function htmlVideo(v, enTarjeta, deApps) {
@@ -127,8 +134,32 @@ function abrirVideo(e) {
   $('visor').classList.add('on');
   document.body.style.overflow = 'hidden';
 }
+let fotosVisor = [], fotoActual = 0;
+function verFoto(i) {
+  fotoActual = (i + fotosVisor.length) % fotosVisor.length;
+  const f = fotosVisor[fotoActual];
+  const flechas = fotosVisor.length > 1 ? '<button class="visor-flecha izq" data-paso="-1" aria-label="Foto anterior">‹</button><button class="visor-flecha der" data-paso="1" aria-label="Foto siguiente">›</button>' : '';
+  $('visorCaja').innerHTML = `<img src="${esc(f.src)}" alt="${esc(f.alt)}">${flechas}<p>${esc(f.alt)}</p>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.foto');
+  if (b) {
+    fotosVisor = [...b.parentElement.querySelectorAll('img')].map(x => ({ src: x.getAttribute('src'), alt: x.alt }));
+    $('visor').classList.add('on', 'de-fotos');
+    document.body.style.overflow = 'hidden';
+    verFoto(Number(b.dataset.i));
+    $('visorCerrar').focus();
+  }
+  const p = e.target.closest('[data-paso]');
+  if (p) verFoto(fotoActual + Number(p.dataset.paso));
+});
+document.addEventListener('keydown', e => {
+  if (!$('visor').classList.contains('de-fotos')) return;
+  if (e.key === 'ArrowLeft') verFoto(fotoActual - 1);
+  if (e.key === 'ArrowRight') verFoto(fotoActual + 1);
+});
 function cerrarVideo() {
-  $('visor').classList.remove('on');
+  $('visor').classList.remove('on', 'de-fotos');
   $('visorCaja').innerHTML = '';
   document.body.style.overflow = '';
 }
